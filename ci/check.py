@@ -59,6 +59,11 @@ def main():
         if found != expected or not re.search(r"^CHECKED [1-9]\d* constants$", log, re.M):
             sys.exit(f"incomplete Lean audit, module difference {found ^ expected}")
         print(f"All {len(found)} modules audited.")
+        public = set(re.findall(r"^CHECK (Twist\.[^.\s:]+):", log, re.M))
+        names = re.findall(r"^#print axioms (\S+)", Path("Audit.lean").read_text(encoding="utf-8"), re.M)
+        if not public or len(names) != len(public) or set(names) != public:
+            sys.exit(f"explicit audit coverage differs: {set(names) ^ public}")
+        print(f"All {len(names)} named public declarations listed once.")
         return
     files = [*sources, Path("Audit.lean"), Path("ci/All.lean")]
     for p in files:

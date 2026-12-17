@@ -9,7 +9,7 @@ Preprint in preparation
 
 For identical Kuramoto oscillators with attractive coupling, how sparse can a circulant graph be if it has no stable nonconstant twist? [Townsend, Stillman and Strogatz, *Chaos* 30, 083142 (2020), §IV, Fig. 4](https://arxiv.org/pdf/1906.10627#page=5) conjectured that degree much smaller than $\log_2 n$ forces a stable twist. This repository gives a finite sufficient condition and a Lean proof.
 
-## Theorem
+## Sparse existence theorem (proved in Lean)
 
 Let $G=C_n(T)$ be a connected simple graph on $\mathbb Z/n$, with distinct vertices adjacent when either difference belongs to $T$. Write $\delta=\deg_G(0)$, the common degree. **If $2^\delta<n$, there exists a nonzero $p\in\mathbb Z/n$ such that the $p$-twist is linearly stable.**
 
@@ -29,13 +29,36 @@ The precise Lean statements use `{n : ℕ} [NeZero n] {T : Finset (ZMod n)}`. Th
 
 See [Main.lean](Twist/Main.lean) and the [statement guide](STATEMENT.md). The equilibrium and derivative results are `Twist.equilibrium` and `Twist.deriv_deriv_energy`.
 
-## Proof in brief
+## Proof in brief (proved in Lean)
 
 1. For every index $j$, encode one bit per neighbor of zero. For each opposite pair $a,-a$ of distinct jumps, choose the smaller representative $r$. Use its two bits to record $\lfloor 4[jr]/n\rfloor$, with brackets denoting least nonnegative residue. A self-inverse jump needs just one bit because its multiples take only two values.
 2. When $n>2^\delta$ two distinct indices share a code. Their difference $p$ has phase increments strictly within a quarter turn of zero on every edge. Equality at a quarter turn is excluded by the half-open boxes. All edge cosines are positive.
 3. Opposite jumps cancel in the sine sum at each vertex. The Hessian is a positively weighted Laplacian. If its quadratic form vanishes, the direction agrees across every edge. Connectivity makes it constant, and zero sum makes it zero.
 
 This proves strict transverse linear stability. The project makes no claims about basins or global synchronization. The separate TSS conjecture about global synchronization of the dyadic family is outside its scope. `Twist.dyadic_excluded` only checks failure of the jump-count hypothesis.
+
+## Further results (proved in Lean)
+
+The graph degree counts actual neighbors. All stability claims concern strict linear stability transverse to rotations. The [statement guide](STATEMENT.md) includes the source locations and hypotheses.
+
+* **Original equations.** `tss_half_range` finds an equilibrium with $1\le p\le\lfloor n/2\rfloor$, a strictly negative transverse quadratic form for the Fréchet derivative of the original field and negative values of the expression in TSS Eq. (5) at every nonzero mode. `tss_asymptotic` gives eventual existence for every sequence of orders tending to infinity with eventual connectivity and degree $o(\log_2 n)$.
+* **Counting.** On a connected circulant at least $2(\lceil n/2^\delta\rceil-1)$ labeled nonzero twists are stable. Distinct opposite orientations are counted separately. See `count_stable_twists`.
+* **Cayley graphs.** The same count holds for nontrivial exponent homomorphisms to $\mathbb Z/n$ on a connected Cayley graph of a finite abelian group of order $n$. See `count_stable_characters` and `exists_stable_character`. For a connected finite Cayley graph admitting an abelian quotient of order $Q$, the bound $2(\lceil Q/2^{\delta'}\rceil-1)$ uses the degree $\delta'$ after projection, removing loops and duplicate jumps. See `count_stable_pullbacks`.
+* **Minimum degree.** Let $f(n)$ be the least degree of a connected simple circulant without a strictly stable nonzero twist. For $n\ge2$, the minimum is attained and $f(n)\ge\lceil\log_2 n\rceil$ by `minNoStableDegree_spec`.
+
+The following connected families have a strictly negative energy direction at every nonzero twist. Take $m\ge1$, $0\le j<m$, and include the negatives of the listed jumps. The first row formalizes the construction of Townsend, Stillman and Strogatz.
+
+| Order | Jumps | Degree | Lean theorem |
+|---|---|---|---|
+| $2^m$ | $2^j$ | $2m-1$ | `dyadic_family` |
+| $3^m$ | $3^j$ | $2m$ | `ternary_family` |
+| $10^m$ | $10^j,3\cdot10^j$ | $4m$ | `decimal_family` |
+
+In particular `liminf_degreeLogRatio_decimal` and `liminf_degreeLogRatio` give
+
+$$\liminf_{n\to\infty}\frac{f(n)}{\log_2 n}\le\frac{4}{\log_2 10}<\frac{2}{\log_2 3}<2.$$
+
+**Not done here.** The subsequence bounds leave the limsup open. No nonlinear convergence theorem or basin estimate is asserted.
 
 ## Context
 
@@ -54,7 +77,7 @@ lake env lean ci/All.lean > all.txt
 python3 ci/check.py all.txt
 ```
 
-The human-readable audit includes
+The human-readable audit covers all 125 public declarations, including the two adjacency instances. One example is
 
 ```text
 'Twist.exists_stable_of_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
