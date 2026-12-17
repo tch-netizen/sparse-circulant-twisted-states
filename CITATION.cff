@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+title: "Stable twisted states on sparse circulant graphs"
+message: "Please cite this Lean formalization. A preprint is in preparation."
+type: software
+authors:
+  - family-names: Huang
+    given-names: Ting-Chun
+    affiliation: Peking University
+    email: 2300017770@stu.pku.edu.cn
+license: Apache-2.0
+repository-code: "https://github.com/tch-netizen/sparse-circulant-twisted-states"

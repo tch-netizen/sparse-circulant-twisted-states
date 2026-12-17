@@ -1,0 +1,36 @@
+name: Lean
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check proof sources
+        run: python3 ci/check.py
+      - name: Install elan
+        run: |
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch pinned Mathlib cache
+        run: lake exe cache get
+      - name: Build
+        run: lake build
+      - name: Audit logical dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit-output
+          lake env lean Audit.lean 2>&1 | tee audit-output/axioms.txt
+          lake env lean ci/All.lean 2>&1 | tee audit-output/all.txt
+          python3 ci/check.py audit-output/all.txt
+      - name: Save audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-axioms
+          path: audit-output/
+          if-no-files-found: warn

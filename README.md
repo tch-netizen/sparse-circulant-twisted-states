@@ -1,0 +1,73 @@
+# Stable twisted states on sparse circulant graphs
+
+[![Lean](https://github.com/tch-netizen/sparse-circulant-twisted-states/actions/workflows/lean.yml/badge.svg)](https://github.com/tch-netizen/sparse-circulant-twisted-states/actions/workflows/lean.yml)
+
+Ting-Chun Huang (黃鼎鈞), Peking University · 2300017770@stu.pku.edu.cn  
+Preprint in preparation
+
+## The question
+
+For identical Kuramoto oscillators with attractive coupling, how sparse can a circulant graph be if it has no stable nonconstant twist? [Townsend, Stillman and Strogatz, *Chaos* 30, 083142 (2020), §IV, Fig. 4](https://arxiv.org/pdf/1906.10627#page=5) conjectured that degree much smaller than $\log_2 n$ forces a stable twist. This repository gives a finite sufficient condition and a Lean proof.
+
+## Theorem
+
+Let $G=C_n(T)$ be a connected simple graph on $\mathbb Z/n$, with distinct vertices adjacent when either difference belongs to $T$. Write $\delta=\deg_G(0)$, the common degree. **If $2^\delta<n$, there exists a nonzero $p\in\mathbb Z/n$ such that the $p$-twist is linearly stable.**
+
+The phases are $\theta_u=2\pi pu/n$ modulo $2\pi$. Every twist is an equilibrium of $\dot\theta_u=\sum_{v\sim u}\sin(\theta_v-\theta_u)$. Stability here means that for each nonzero real vector $x$ with $\sum_u x_u=0$,
+
+$$\sum_{\{u,v\}\in E(G)}\cos(\theta_u-\theta_v)(x_u-x_v)^2>0.$$
+
+This is the second directional derivative of $E(\theta)=\sum_{\{u,v\}\in E(G)}(1-\cos(\theta_u-\theta_v))$. The zero-sum constraint removes the uniform rotation direction.
+
+The precise Lean statements use `{n : ℕ} [NeZero n] {T : Finset (ZMod n)}`. The graph constructor discards loops, so adding zero to the input has no effect.
+
+| Declaration | Hypotheses in addition to connectivity | Conclusion |
+| --- | --- | --- |
+| `Twist.exists_stable_of_degree` | $2^\delta<n$ | `∃ p : ZMod n, p ≠ 0 ∧ Stable T p` |
+| `Twist.exists_stable_log` | $\delta<\log_2 n$ | Same |
+| `Twist.exists_stable_twist` | $2\le n$, $0\notin T$, $4^{\#T}<n$ | Same |
+
+See [Main.lean](Twist/Main.lean) and the [statement guide](STATEMENT.md). The equilibrium and derivative results are `Twist.equilibrium` and `Twist.deriv_deriv_energy`.
+
+## Proof in brief
+
+1. For every index $j$, encode one bit per neighbor of zero. For each opposite pair $a,-a$ of distinct jumps, choose the smaller representative $r$. Use its two bits to record $\lfloor 4[jr]/n\rfloor$, with brackets denoting least nonnegative residue. A self-inverse jump needs just one bit because its multiples take only two values.
+2. When $n>2^\delta$ two distinct indices share a code. Their difference $p$ has phase increments strictly within a quarter turn of zero on every edge. Equality at a quarter turn is excluded by the half-open boxes. All edge cosines are positive.
+3. Opposite jumps cancel in the sine sum at each vertex. The Hessian is a positively weighted Laplacian. If its quadratic form vanishes, the direction agrees across every edge. Connectivity makes it constant, and zero sum makes it zero.
+
+This proves strict transverse linear stability. The project makes no claims about basins or global synchronization. The separate TSS conjecture about global synchronization of the dyadic family is outside its scope. `Twist.dyadic_excluded` only checks failure of the jump-count hypothesis.
+
+## Context
+
+The sign criterion and simultaneous approximation argument are classical. Compare [Medvedev and Tang, Theorem 3.4](https://arxiv.org/pdf/1407.3990#page=11), [Sheikh, Proposition 6.1(ii)](https://github.com/sajadcosmos/Arithmeticdynamics/blob/main/paper/arithmetic_dynamics.pdf), and the Bohr-set estimate in [Green and Tao, Lemma 8.1](https://doi.org/10.1017/S0013091505000325). We did not find this statement in the literature. No priority claim is intended.
+
+## Reproduction
+
+Install [elan](https://github.com/leanprover/elan). The toolchain is Lean 4.19.0 and the manifest pins Mathlib to `c44e0c8ee63ca166450922a373c7409c5d26b00b`. From the repository root run
+
+```bash
+python3 ci/check.py
+lake exe cache get
+lake build
+lake env lean Audit.lean
+lake env lean ci/All.lean > all.txt
+python3 ci/check.py all.txt
+```
+
+The human-readable audit includes
+
+```text
+'Twist.exists_stable_of_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+CI also enumerates the constants of all imported `Twist` modules using Lean's environment and checks transitive dependencies with `Lean.collectAxioms`. It includes anonymous instances and private helpers. It skips internal unsafe compiler artifacts, which are not logical declarations. A separate check requires the module list to cover every library source file. An unexpected axiom, a missing module or a failed command fails the job. Logs are available as the `lean-axioms` artifact.
+
+The source check rejects `sorry`, `admit`, `native_decide`, new axiom declarations, `unsafe` and `implemented_by`. It strips line comments, nested block comments, documentation comments and quoted string contents before token matching, allowing the `#print axioms` reporting command. This lexical check complements the dependency audit.
+
+For optional **numerical evidence only**, install NumPy and run `python3 numerics/numerics.py`. The script tests small circulants and dyadic examples using floating-point Fourier eigenvalues. It is independent of the proof.
+
+## Credits and license
+
+OpenAI Codex wrote the proofs and code. Anthropic Claude provided research direction and review. Ting-Chun Huang supervised the work.
+
+[Apache License 2.0](LICENSE) · [Citation metadata](CITATION.cff)

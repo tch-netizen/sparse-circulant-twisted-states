@@ -1,0 +1,41 @@
+import Twist
+
+-- Public declarations, including every theorem and all model definitions.
+#print axioms Twist.circulant
+#print axioms Twist.angle
+#print axioms Twist.twist
+#print axioms Twist.twist_lift
+#print axioms Twist.nonzero_twist
+#print axioms Twist.field
+#print axioms Twist.periodic_sub
+#print axioms Twist.cos_diff
+#print axioms Twist.sin_diff
+#print axioms Twist.cos_neg_jump
+#print axioms Twist.equilibrium
+#print axioms Twist.binary_collision
+#print axioms Twist.pow_two_lt_of_lt_logb
+#print axioms Twist.pow_two_lt_of_lt_logb_sub_one
+#print axioms Twist.energy
+#print axioms Twist.form
+#print axioms Twist.hasDerivAt_energy
+#print axioms Twist.hasDerivAt_deriv_energy
+#print axioms Twist.deriv_deriv_energy
+#print axioms Twist.Stable
+#print axioms Twist.edge_variation
+#print axioms Twist.stable_of_positive
+#print axioms Twist.quarter_bound
+#print axioms Twist.cos_pos_of_box
+#print axioms Twist.mem_jumps
+#print axioms Twist.degree_eq_zero_vertex
+#print axioms Twist.degree_bound
+#print axioms Twist.positive_twist
+#print axioms Twist.exists_stable_of_degree
+#print axioms Twist.exists_stable_twist
+#print axioms Twist.exists_stable_log
+#print axioms Twist.degree_corollary
+#print axioms Twist.connected_of_one
+#print axioms Twist.example17
+#print axioms Twist.triangle_unstable
+#print axioms Twist.dyadic
+#print axioms Twist.dyadic_card
+#print axioms Twist.dyadic_excluded

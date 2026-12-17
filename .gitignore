@@ -1,0 +1,10 @@
+.lake/
+build/
+*.olean
+*.ilean
+*.trace
+*.o
+*.c
+*.pyc
+__pycache__/
+audit-output/
