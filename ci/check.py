@@ -65,6 +65,9 @@ def main():
         inventory = re.findall(r"^CHECK (Twist\.[^\s:]+):", log, re.M)
         generated = {"Twist.Lower.ModeData." + suffix for suffix in
                      ("recOn","mk._flat_ctor","noConfusion","casesOn","noConfusionType","mk","rec")}
+        generated.update({"Twist.Gadget.Robust." + suffix for suffix in
+                          ("recOn","mk._flat_ctor","noConfusion","casesOn","noConfusionType","mk","rec")})
+        generated.update({"Twist.Cert.check." + suffix for suffix in ("match_1","_unsafe_rec","_sunfold")})
         public = {name for name in inventory
                   if name not in generated and not re.search(r"\.(?:_proof_\d+|eq_\d+)$", name)}
         names = re.findall(r"^#print axioms (\S+)", Path("Audit.lean").read_text(encoding="utf-8"), re.M)

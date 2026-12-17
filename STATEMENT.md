@@ -477,3 +477,207 @@ The following entries are in `Twist.Lower`. Write $\rho(y)$ for distance from $[
 | [`additive_lower`](Twist/Additive.lean#L79) | Under the same graph and size conditions $n<2^\delta d^{-2/10000}$. |
 | [`additive_lower_explicit`](Twist/Additive.lean#L86) | If $\log_2 n\ge2\exp(20000)$, then $f(n)-\log_2 n>\log_2((\log_2 n)/2)/5000$. |
 | [`degreeLogGap_tendsto`](Twist/Additive.lean#L91) | $f(n)-\log_2 n\to+\infty$ as $n\to\infty$. No premise on `GapEstimate` or graph families remains. |
+
+# Round 4. Finite certificates and exact character thresholds
+
+**Proved in Lean.** Write $x=\log_2 n$. The main cyclic result is [`Twist.Cert.new_bound`](Twist/Certificate1019.lean) together with the cofinal finite reduction [`Twist.Gadget.tail_inf`](Twist/GadgetTail.lean). The upper bound is $12/\log_2 1019$. The exact limiting constants and equality between the certificate infimum and the lower limit are **not done**. On elementary abelian groups the sharp degrees at primes 2, 3, 5 are $k,2k,4k$.
+
+
+## Compatible finite certificates and the limiting infimum
+
+**Proved in Lean.** In `Twist.Gadget`, $c_*=\liminf f(n)/\log_2 n$. Write $g$ for the certificate cost here only. It can differ from the minimum under a strict negative-mode requirement alone. The certificates exclude self-inverse jumps. The dyadic construction has its separate theorem `Twist.dyadic_family`.
+
+| Declaration | Meaning |
+|---|---|
+| [`wave`](Twist/Gadget.lean#L8) | $C_b(x)=\cos(2\pi x/b)$. |
+| [`score`](Twist/Gadget.lean#L10) | One orientation per pair in $F_b(J;p,k)=\sum_{a\in J}C_b(ap)(1-C_b(ak))$. |
+| [`moment`](Twist/Gadget.lean#L13) | $E(J)=\sum_{a\in J} a^2$. |
+| [`Robust`](Twist/Gadget.lean#L17) | A finite certificate with multiplier $r\in J$, common budget $B$, room and test below. |
+| [`Robust.base`](Twist/Gadget.lean#L18) | $b>1$. |
+| [`Robust.budget`](Twist/Gadget.lean#L19) | $B>0$. |
+| [`Robust.unit`](Twist/Gadget.lean#L20) | $\gcd(r,b)=1$. |
+| [`Robust.pivot`](Twist/Gadget.lean#L21) | $r\in J$. |
+| [`Robust.small`](Twist/Gadget.lean#L22) | $0<2a<b$ for every $a\in J$. |
+| [`Robust.room`](Twist/Gadget.lean#L23) | $20E(J)+Br^2\le Bb^2$. |
+| [`Robust.test`](Twist/Gadget.lean#L24) | For each natural $p$ with $b\nmid p$ choose natural $k,s$ with $rk\equiv s\bmod b$ and $F_b(J;p,k)+B(s/b)^2<0$. Periodicity and monotonicity in $s$ reduce the test to residues. |
+| [`wave_cast`](Twist/Gadget.lean#L29) | Agreement with the cosine of `angle` on residues. |
+| [`wave_congr`](Twist/Gadget.lean#L41) | The wave depends only on the residue modulo $b$. |
+| [`score_congr`](Twist/Gadget.lean#L46) | The score depends only on the two residues. |
+| [`score_le`](Twist/Gadget.lean#L52) | $F_b(J;p,k)\le20E(J)(k/b)^2$. |
+| [`join`](Twist/Gadget.lean#L70) | For lower base $b$ and upper multiplier $u$, the new jumps are $uJ\cup bK$. |
+| [`card_join`](Twist/Gadget.lean#L87) | The cardinalities add when $\gcd(u,b)=1$. |
+| [`moment_join`](Twist/Gadget.lean#L93) | The moment becomes $u^2E(J)+b^2E(K)$ under the same hypothesis. |
+| [`score_join`](Twist/Gadget.lean#L111) | The score at $bc$ splits into $F_{bc}(J;up,uk)+F_c(K;p,k)$. |
+| [`compose`](Twist/Gadget.lean#L190) | Certificates at $(b,r,J)$ and $(c,u,K)$ with common $B$ and $\gcd(u,b)=\gcd(r,c)=1$ yield one for $(bc,ru,uJ\cup bK)$. |
+| [`jumps`](Twist/GadgetGraph.lean#L8) | Image of $J$ modulo $b$. |
+| [`degree`](Twist/GadgetGraph.lean#L51) | The resulting graph has degree $2\#J$ everywhere. |
+| [`connected`](Twist/GadgetGraph.lean#L57) | The pivot is a unit and generates the graph. |
+| [`mode_eq`](Twist/GadgetGraph.lean#L79) | The signed energy mode sum equals $2F_b(J;p,k)$. |
+| [`negative`](Twist/GadgetGraph.lean#L88) | Each nonzero twist has a strictly negative nonzero mode. |
+| [`minimum_le`](Twist/GadgetGraph.lean#L103) | $f(b)\le2\#J$. |
+| [`repeat_block`](Twist/GadgetGraph.lean#L113) | For every $m\ge1$ a certificate at $b^m$ has multiplier $r^m$ and $m\#J$ pairs. |
+| [`liminf_le`](Twist/GadgetGraph.lean#L127) | $c_*\le2\#J/\log_2 b$. |
+| [`certificate101`](Twist/GadgetExamples.lean#L43) | $b=101,\ J=\{1,3,10,30\},\ r=3,\ B=2$. |
+| [`certificate3`](Twist/GadgetExamples.lean#L59) | $b=3,\ J=\{1\},\ r=1,\ B=5/2$. |
+| [`certificate10`](Twist/GadgetExamples.lean#L105) | $b=10,\ J=\{1,3\},\ r=1,\ B=200/99$. |
+| [`costs`](Twist/GadgetLimit.lean#L8) | Attainable certificate degrees at $b$. |
+| [`g`](Twist/GadgetLimit.lean#L10) | Least degree $g(b)$ on bases where `costs b` is nonempty. The totalized value on an empty set is excluded from every ratio. |
+| [`ratios`](Twist/GadgetLimit.lean#L12) | All $g(b)/\log_2 b$ at admissible bases. |
+| [`gamma`](Twist/GadgetLimit.lean#L14) | Infimum $\gamma$ of those ratios. |
+| [`attained`](Twist/GadgetLimit.lean#L16) | Each nonempty set of integer costs contains its infimum. |
+| [`subadditive`](Twist/GadgetLimit.lean#L18) | Compatible certificates produce their sum of degrees as a cost at the product base. |
+| [`power_le`](Twist/GadgetLimit.lean#L24) | $g(b^m)\le m g(b)$ for admissible $b$ and $m\ge1$. |
+| [`lower_one`](Twist/GadgetLimit.lean#L31) | $1\le c_*$. |
+| [`cost101`](Twist/GadgetLimit.lean#L55) | 8 is an attainable cost at 101. |
+| [`g101`](Twist/GadgetLimit.lean#L58) | $g(101)=8$. |
+| [`reduction`](Twist/GadgetLimit.lean#L71) | $1\le c_*\le\gamma\le8/\log_2 101$. |
+| [`tail`](Twist/GadgetTail.lean#L7) | Ratios with $b\ge N$ and nonempty costs. |
+| [`cofinal`](Twist/GadgetTail.lean#L10) | For each certified ratio there is one no larger on each tail. |
+| [`tail_inf`](Twist/GadgetTail.lean#L27) | Every tail has infimum $\gamma$. |
+
+## Starting angle and lower bound at order 1019
+
+- [`seed1019`](Twist/Seed1019.lean#L35) — $\cos(2\pi/1019)$ lies in the closed interval with endpoints $999980990092788/10^{15}$ and $999980990092789/10^{15}$. Use the cubic sine approximation at $\pi/8152$ with Mathlib's proven remainder, then $\cos(2x)=1-2\sin^2 x$ and three more doublings.
+- [`packing_cyclic`](Twist/Exact1019.lean#L33) — For any positive order $n$ and any separated set of $d$ residues, $n\lceil n/4\rceil^d\le n^d$. Indeed, adding an independent offset in $[0,\lceil n/4\rceil)$ to each component of $(pa)_a$ cannot cause a collision, since all offset differences have circular distance strictly below a quarter turn.
+- [`reps_degree_odd`](Twist/Exact1019.lean#L61) — For odd $n$ the degree at zero is exactly twice the number of representatives. The positive and negative lists are disjoint.
+- [`lower1019`](Twist/Exact1019.lean#L90) — The degree of a connected circulant on $1019$ vertices with no strictly stable nonzero twist is at least 12. Separation of the representative set gives the packing inequality, ruling out $d\le5$ since $255^5-1019^4=10343054>0$.
+
+## The 1019 certificate in `Twist.Cert`
+
+**Proved in Lean.** All tests operate on natural numbers. The generator and the discovery search supply witnesses only. The kernel proves their implications for the real spectrum.
+
+| Declaration | Meaning |
+|---|---|
+| [`D`](Twist/CertTable.lean#L5) | Integer scale $10^{15}$. |
+| [`lo`](Twist/CertTable.lean#L7) | Lower endpoints of the shifted cosine table in 51-bit slots. |
+| [`hi`](Twist/CertTable.lean#L10) | Upper endpoints in the same units. |
+| [`choice`](Twist/CertTable.lean#L13) | A proposed Fourier index for each half-range twist. |
+| [`test`](Twist/CertTable.lean#L17) | Checks the two propagation inequalities at index $i$ using integer arithmetic. |
+| [`fold`](Twist/CertTable.lean#L24) | Reflects a residue to the interval from zero to 509. |
+| [`top`](Twist/CertTable.lean#L26) | Positive terms of the upper estimate for a scaled score summand. |
+| [`bot`](Twist/CertTable.lean#L28) | Terms to subtract in the same estimate. |
+| [`total`](Twist/CertTable.lean#L30) | Adds the six prescribed summands. |
+| [`wins`](Twist/CertTable.lean#L32) | Checks the strict score inequality including the pivot penalty. |
+| [`check`](Twist/CertTable.lean#L36) | Finite Boolean conjunction on indices below the stated length. |
+| [`extract`](Twist/CertTable.lean#L40) | A successful conjunction implies each individual test. |
+| [`steps`](Twist/CertTable.lean#L52) | All 508 interval propagation tests pass in the kernel. |
+| [`choices`](Twist/CertTable.lean#L56) | All 509 strict witness tests pass in the kernel. |
+| [`Y`](Twist/CertBounds.lean#L8) | The nonnegative shifted cosine $1+\cos(2\pi i/1019)$. |
+| [`shift_nn`](Twist/CertBounds.lean#L10) | The shifted cosine is nonnegative. |
+| [`Seed`](Twist/CertBounds.lean#L52) | Interval required for the starting cosine. Proved above by `Twist.seed1019`. |
+| [`enclosure`](Twist/CertBounds.lean#L55) | From the seed, all 510 shifted cosines belong to their certified intervals. |
+| [`term`](Twist/CertBounds.lean#L93) | Contribution of one representative at a twist and a mode. |
+| [`bound_term`](Twist/CertBounds.lean#L95) | From the seed, bounds the real term by the checked integer expression. |
+| [`digits`](Twist/Certificate1019.lean#L9) | The representatives $\{3,9,10,30,100,303\}$. |
+| [`certificate`](Twist/Certificate1019.lean#L56) | These representatives satisfy `Gadget.Robust` with base 1019, pivot 9 and budget 2. The seed has been discharged. |
+| [`exact_order`](Twist/Certificate1019.lean#L69) | $f(1019)=g(1019)=12$ for the unrestricted minimum and the certificate minimum. |
+| [`powers`](Twist/Certificate1019.lean#L79) | For every positive $m$, $f(1019^m)\le12m$ with a robust block of $6m$ ordinary pairs and pivot $9^m$. |
+| [`new_bound`](Twist/Certificate1019.lean#L88) | $1\le c_*\le\gamma\le12/\log_2 1019<8/\log_2 101$. |
+
+## H — Abelian equality and elementary abelian groups
+
+**Proved in Lean.** The declarations below belong to `Twist.Sharp`. The Hamming graph statements use $G=(\mathbb Z/p)^k$, $p\ge1$, $k\ge0$. Nontrivial characters are nonzero additive exponent homomorphisms to $\mathbb Z/m$ with $m>0$, using the existing real lifts and `Twist.CharStable`. The group-order convention is $m=|G|$. In the binary case [hypercube](Twist/SharpBinary.lean#L92) gives sharpness of the strict abelian threshold, and [binary_eigenvalue](Twist/SharpBinary.lean#L58) verifies the energy eigenvalue $-2$. The exact least degrees in [SharpThreshold.lean](Twist/SharpThreshold.lean) are $k,2k,4k$ for $p=2,3,5$ respectively.
+
+**SharpGraph.lean**
+
+- [`Cube`](Twist/SharpGraph.lean#L13) — The group $(\mathbb Z/p)^k$ as $k$-tuples.
+- [`axis`](Twist/SharpGraph.lean#L18) — Places a scalar in coordinate $i$, with all other entries zero.
+- [`axis_same`](Twist/SharpGraph.lean#L20) — The selected entry is the specified scalar.
+- [`axis_ne`](Twist/SharpGraph.lean#L23) — All other entries vanish.
+- [`axis_zero`](Twist/SharpGraph.lean#L26) — A zero scalar gives the zero vector.
+- [`axis_add`](Twist/SharpGraph.lean#L29) — Addition on one axis is scalar addition.
+- [`axis_sub`](Twist/SharpGraph.lean#L36) — Subtraction on one axis is scalar subtraction.
+- [`axis_neg`](Twist/SharpGraph.lean#L40) — Negating the scalar negates the axis vector.
+- [`sum_axis`](Twist/SharpGraph.lean#L44) — Every vector is the sum of its coordinate vectors.
+- [`jumps`](Twist/SharpGraph.lean#L54) — The Hamming graph uses all nonzero shifts on individual coordinates.
+- [`mem_jumps`](Twist/SharpGraph.lean#L58) — Membership is equivalent to being a nonzero scalar on one axis.
+- [`neg_mem`](Twist/SharpGraph.lean#L62) — The jump set is closed under taking negatives.
+- [`ne_zero_of_mem`](Twist/SharpGraph.lean#L66) — Every listed jump is nonzero.
+- [`axis_injOn`](Twist/SharpGraph.lean#L71) — Pairs of coordinate and nonzero scalar give distinct jumps.
+- [`adj_iff`](Twist/SharpGraph.lean#L85) — Two vertices are adjacent exactly when their difference belongs to the jump set.
+- [`neighbors`](Twist/SharpGraph.lean#L91) — The origin has the listed jumps as its full neighborhood.
+- [`degree`](Twist/SharpGraph.lean#L96) — The Hamming graph has degree $k(p-1)$ at the origin.
+- [`card`](Twist/SharpGraph.lean#L101) — The group has $p^k$ elements.
+- [`connected`](Twist/SharpGraph.lean#L105) — The Hamming graph is connected.
+
+**SharpModes.lean**
+
+- [`sum_cos`](Twist/SharpModes.lean#L14) — A nontrivial character on a finite abelian group has zero cosine sum.
+- [`line`](Twist/SharpModes.lean#L53) — Restricts a character to a single coordinate.
+- [`exists_active`](Twist/SharpModes.lean#L59) — A nontrivial character is nontrivial on at least one coordinate.
+- [`neighbor_sum`](Twist/SharpModes.lean#L70) — At any vertex, the sum over neighbors equals the sum over subtracted jumps.
+- [`form_sum`](Twist/SharpModes.lean#L84) — Twice the energy form is the sum over jumps of cosine times the total squared difference.
+
+**SharpHamming.lean**
+
+- [`centered`](Twist/SharpHamming.lean#L10) — Subtracts the arithmetic mean of a real function on a finite type.
+- [`sum_centered`](Twist/SharpHamming.lean#L13) — On a nonempty finite type this centered function has sum zero.
+- [`centered_sub`](Twist/SharpHamming.lean#L18) — Centering preserves all differences.
+- [`slice`](Twist/SharpHamming.lean#L24) — Indicator of the coordinate slice $u_i=0$.
+- [`slice_pos`](Twist/SharpHamming.lean#L26) — The total mass of this slice is positive.
+- [`form_slice`](Twist/SharpHamming.lean#L51) — If the restriction to $i$ is nontrivial, the centered slice has form equal to minus the slice size.
+- [`negative_direction`](Twist/SharpHamming.lean#L75) — Every nontrivial character on this graph admits a nonzero mean-zero direction of strictly negative energy curvature.
+- [`hamming_no_stable`](Twist/SharpHamming.lean#L87) — No nontrivial character on the Hamming graph satisfies CharStable.
+
+**SharpBinary.lean**
+
+- [`jumps_binary`](Twist/SharpBinary.lean#L8) — For $p=2$ the jumps are precisely the standard basis vectors.
+- [`signMode`](Twist/SharpBinary.lean#L20) — The single-coordinate Walsh sign $(-1)^{u_i}$.
+- [`signMode_ne_zero`](Twist/SharpBinary.lean#L22) — The Walsh sign is a nonzero real vector.
+- [`signMode_flip`](Twist/SharpBinary.lean#L27) — Moving along coordinate $i$ reverses its sign.
+- [`signMode_sum`](Twist/SharpBinary.lean#L32) — The sign has zero mean.
+- [`binary_eigenvalue`](Twist/SharpBinary.lean#L58) — If $\chi(e_i)\ne0$, the $i$th sign is a pointwise eigenvector of the energy Hessian with eigenvalue $-2$.
+- [`binary_active`](Twist/SharpBinary.lean#L79) — Every nontrivial character has some $\chi(e_i)\ne0$.
+- [`hypercube`](Twist/SharpBinary.lean#L92) — For every $k$, the graph is connected with degree $k=\log_2|G|$ and order $2^k$. All nontrivial group-order characters are equilibria and fail CharStable.
+
+The polynomial, prime and packing statements assume $p$ prime. In the packing bound $|T|$ counts defining jumps. For odd $p$ one can choose one jump per inverse pair so that $|T|=\delta/2$, where $\delta$ counts all neighbors. The polynomial lower bound instead uses the full signed neighborhood.
+
+**SharpPolynomial.lean**
+
+- [`dot`](Twist/SharpPolynomial.lean#L16) — The additive homomorphism $a\mapsto x\cdot a$ into the prime field.
+- [`dot_axis`](Twist/SharpPolynomial.lean#L21) — Pairing with $e_i$ extracts the $i$th coordinate.
+- [`dot_nonzero`](Twist/SharpPolynomial.lean#L28) — A nonzero vector induces a nonzero character exponent.
+- [`avoids_residues`](Twist/SharpPolynomial.lean#L37) — Given $s$ and forbidden natural residues $B$ all nonzero modulo $p$, if $|s||B|<(p-1)k$ some nonzero $x$ avoids every forbidden value on $s$.
+
+**SharpPrime.lean**
+
+- [`inflate`](Twist/SharpPrime.lean#L11) — For positive $m=pd$, multiplies exponents by $d$ to embed $p$th roots into $m$th roots.
+- [`inflate_val`](Twist/SharpPrime.lean#L21) — The inflated representative is $d$ times the original representative.
+- [`inflate_injective`](Twist/SharpPrime.lean#L25) — This embedding is injective.
+- [`angle_inflate`](Twist/SharpPrime.lean#L32) — It preserves the real angle exactly.
+- [`forbidden`](Twist/SharpPrime.lean#L40) — The one-sided forbidden interval $B=\{\lceil p/4\rceil,\ldots,\lfloor p/2\rfloor\}$.
+- [`forbidden_card`](Twist/SharpPrime.lean#L42) — Its size is $\lfloor p/2\rfloor+1-\lceil p/4\rceil$.
+- [`exists_stable_prime`](Twist/SharpPrime.lean#L84) — For connected Cayley graphs of signed degree $\delta$ with $\delta|B|<(p-1)k$, there is a stable nontrivial character into every exponent target divisible by $p$.
+- [`degree_lower`](Twist/SharpPrime.lean#L114) — For a connected graph with no nontrivial stable group-order character, $\delta|B|\ge(p-1)k$.
+
+**SharpPacking.lean**
+
+- [`packing_prime`](Twist/SharpPacking.lean#L21) — If a connected graph with defining jump set $T$ has no stable nontrivial group-order character, then $p^k\lceil p/4\rceil^{|T|}\le p^{|T|}$.
+
+**SharpThreshold.lean**
+
+- [`obstructionDegrees`](Twist/SharpThreshold.lean#L10) — Degrees of connected simple Cayley graphs on $(\mathbb Z/p)^k$ with no strictly stable nontrivial group-order character.
+- [`degree_upper`](Twist/SharpThreshold.lean#L14) — The degree $k(p-1)$ belongs to this set for every positive $p$.
+- [`prime_interval`](Twist/SharpThreshold.lean#L17) — Every attainable degree obeys the explicit polynomial lower bound for prime $p$.
+- [`binary_exact`](Twist/SharpThreshold.lean#L23) — The least degree in this set for $p=2$ is $k$.
+- [`ternary_exact`](Twist/SharpThreshold.lean#L28) — The least degree for $p=3$ is $2k$.
+- [`quinary_exact`](Twist/SharpThreshold.lean#L35) — The least degree for $p=5$ is $4k$.
+
+For finite abelian $G$, the equality hypotheses used below are that $B$ consists of self-inverse elements, $J\cup B$ generates a connected graph with no stable nontrivial group-order character, and $|G|=4^{|J|}2^{|B|}$. For an ordinary simple Cayley graph at the size threshold, choose $J$ as one representative per inverse pair and $B$ as the involutions. Only the necessary direction of the torsion criterion is formalized.
+
+**SharpEquality.lean**
+
+- [`stable_of_subgraph`](Twist/SharpEquality.lean#L13) — If all edge cosines are nonnegative and a subset of jumps generates a connected graph with strictly positive cosines, then the character satisfies CharStable.
+- [`separate_bit`](Twist/SharpEquality.lean#L124) — Each $i\in B$ is detected by a character vanishing on all other members of $B$.
+- [`pair_indispensable`](Twist/SharpEquality.lean#L146) — Removing any $i\in J$ from $J\cup B$ in the sense of replacing $J$ by $J\setminus\{i\}$ disconnects the graph.
+
+**SharpGenerators.lean**
+
+- [`independent_mod_two`](Twist/SharpGenerators.lean#L147) — For group order a power of two, connectivity and indispensability of every $i\in J$ imply that distinct subset sums of $J$ stay distinct modulo doubles and differences of subset sums of $B$.
+
+**SharpTorsion.lean**
+
+- [`killed`](Twist/SharpTorsion.lean#L11) — The number of group elements killed by multiplication by $n$.
+- [`killed_two`](Twist/SharpTorsion.lean#L59) — For group order a power of two, connectivity and indispensability of the jumps in $J$ imply $|G[2]|\ge2^{|J|}$.
+- [`killed_four`](Twist/SharpTorsion.lean#L88) — Under the equality hypotheses, $|G[4]|\ge2^{|J|+|B|}$.
+- [`torsion_necessary`](Twist/SharpTorsion.lean#L127) — Under the equality hypotheses, $|G|\le |G[2]|\,|G[4]|$.

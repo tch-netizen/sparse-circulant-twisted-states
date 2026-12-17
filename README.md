@@ -73,6 +73,28 @@ In particular $f(n)-\log_2 n\to+\infty$. The [final proofs](Twist/Additive.lean)
 
 **Open.** The exact lower and upper limiting ratios remain unknown here. No nonlinear convergence theorem or basin estimate is asserted.
 
+## Finite certificates and the order 1019 (proved in Lean)
+
+For a base $b>1$, the predicate [`Gadget.Robust`](Twist/Gadget.lean) uses a set $J$ of representatives with $0<2a<b$, a pivot $r\in J$ coprime to $b$, and a positive budget $B$. It requires $20\sum_{a\in J}a^2+Br^2\le Bb^2$. At every nonzero twist $p$ modulo $b$ there must be nonnegative integers $k,s$ with $rk\equiv s\bmod b$ such that
+
+$$\sum_{a\in J}\cos(2\pi ap/b)(1-\cos(2\pi ak/b))+B(s/b)^2<0.$$
+
+**Proved in Lean.** Two such certificates at bases $b,c$ with the same budget and pivots $r,u$ satisfying $\gcd(r,c)=\gcd(u,b)=1$ compose at $bc$ using $uJ\cup bK$ and pivot $ru$. The degrees add. Let $g(b)$ be the minimum certificate cost $2|J|$ where certificates exist. Repeating a minimum certificate gives $g(b^m)\le m g(b)$. The [infimum](Twist/GadgetTail.lean) is unchanged on every tail. Only bases admitting certificates enter the infimum.
+
+**Proved in Lean.** [`Cert.exact_order`, `Cert.powers` and `Cert.new_bound`](Twist/Certificate1019.lean) give
+
+$$f(1019)=g(1019)=12,\qquad f(1019^m)\le 12m\quad(m\ge1),$$
+
+$$1\le\liminf_{n\to\infty}\frac{f(n)}{\log_2 n}\le\gamma:=\inf_b\frac{g(b)}{\log_2 b}\le\frac{12}{\log_2 1019}<\frac8{\log_2 101}.$$
+
+The representatives are $1019^i9^{m-1-i}\{3,9,10,30,100,303\}$ for $0\le i<m$. The Lean kernel checks the integer intervals and mode witnesses, and the real inequalities follow from [the angle bound](Twist/Seed1019.lean) and [interval proof](Twist/CertBounds.lean). The [lower bound](Twist/Exact1019.lean) uses $n\lceil n/4\rceil^d\le n^d$ for $d$ separated representatives and $255^5>1019^4$.
+
+**Open.** The exact limiting ratios and the question of equality with $\gamma$ remain open.
+
+## Sharpness on abelian groups (proved in Lean)
+
+The [hypercube](Twist/SharpBinary.lean) on $2^k$ vertices has degree $k$ and no strictly stable nontrivial character. An active coordinate has energy eigenvalue $-2$. On $(\mathbb Z/p)^k$ the [exact least degrees](Twist/SharpThreshold.lean) excluding such characters are $k,2k,4k$ for $p=2,3,5$ respectively. The Hamming graph gives degree $(p-1)k$ for general primes. Under the [oriented equality hypotheses](Twist/SharpTorsion.lean) one necessarily has $|G|\le |G[2]|\cdot|G[4]|$, where $G[t]$ is the subgroup killed by $t$.
+
 ## Context
 
 The sign criterion and simultaneous approximation argument are classical. Compare [Medvedev and Tang, Theorem 3.4](https://arxiv.org/pdf/1407.3990#page=11), [Sheikh, Proposition 6.1(ii)](https://github.com/sajadcosmos/Arithmeticdynamics/blob/main/paper/arithmetic_dynamics.pdf), and the Bohr-set estimate in [Green and Tao, Lemma 8.1](https://doi.org/10.1017/S0013091505000325). We did not find this statement in the literature. No priority claim is intended.
@@ -90,7 +112,7 @@ lake env lean ci/All.lean > all.txt
 python3 ci/check.py all.txt
 ```
 
-The human-readable audit covers 242 named declarations, including the two adjacency instances and seven record fields. One example is
+The human-readable audit covers 383 named declarations, including the two adjacency instances and fourteen record fields. One example is
 
 ```text
 'Twist.exists_stable_of_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
