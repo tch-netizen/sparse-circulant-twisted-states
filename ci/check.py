@@ -59,7 +59,14 @@ def main():
         if found != expected or not re.search(r"^CHECKED [1-9]\d* constants$", log, re.M):
             sys.exit(f"incomplete Lean audit, module difference {found ^ expected}")
         print(f"All {len(found)} modules audited.")
-        public = set(re.findall(r"^CHECK (Twist\.[^.\s:]+):", log, re.M))
+        # The inventory includes nested namespaces and structure projections.
+        # Auxiliary equations, anonymous proof terms and generated eliminators
+        # are already checked by Lean in ci/All.lean.
+        inventory = re.findall(r"^CHECK (Twist\.[^\s:]+):", log, re.M)
+        generated = {"Twist.Lower.ModeData." + suffix for suffix in
+                     ("recOn","mk._flat_ctor","noConfusion","casesOn","noConfusionType","mk","rec")}
+        public = {name for name in inventory
+                  if name not in generated and not re.search(r"\.(?:_proof_\d+|eq_\d+)$", name)}
         names = re.findall(r"^#print axioms (\S+)", Path("Audit.lean").read_text(encoding="utf-8"), re.M)
         if not public or len(names) != len(public) or set(names) != public:
             sys.exit(f"explicit audit coverage differs: {set(names) ^ public}")

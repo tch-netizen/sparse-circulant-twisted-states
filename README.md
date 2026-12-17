@@ -53,12 +53,25 @@ The following connected families have a strictly negative energy direction at ev
 | $2^m$ | $2^j$ | $2m-1$ | `dyadic_family` |
 | $3^m$ | $3^j$ | $2m$ | `ternary_family` |
 | $10^m$ | $10^j,3\cdot10^j$ | $4m$ | `decimal_family` |
+| $101^m$ | $a101^j3^{m-1-j}$ for $a\in\{1,3,10,30\}$ | $8m$ | `block101_family` |
 
-In particular `liminf_degreeLogRatio_decimal` and `liminf_degreeLogRatio` give
+**Proved in Lean.** The subsequence result `liminf_degreeLogRatio_block101` improves the decimal upper bound.
 
-$$\liminf_{n\to\infty}\frac{f(n)}{\log_2 n}\le\frac{4}{\log_2 10}<\frac{2}{\log_2 3}<2.$$
+$$\liminf_{n\to\infty}\frac{f(n)}{\log_2 n}\le\frac8{\log_2 101}<\frac4{\log_2 10}.$$
 
-**Not done here.** The subsequence bounds leave the limsup open. No nonlinear convergence theorem or basin estimate is asserted.
+**Proved in Lean for every order.** For $n\ge2$, put $L=\lceil\log_2 n\rceil$. The jumps $2^j$ for $0\le j<L$, reduced modulo $n$ with repeated pairs removed, give a connected graph. Each nonzero twist $p$ has a strictly negative energy mode at $k=p$. Consequently $L\le f(n)\le2L$ and $\limsup f(n)/\log_2 n\le2$. See [Global.lean](Twist/Global.lean).
+
+## The additive gap (proved in Lean)
+
+The spectral criterion `stable_iff_modes` characterizes strict stability by positivity of every nonconstant energy mode. A discrete sampling argument controls all these modes simultaneously.
+
+**Proved in Lean.** Let $d=\lceil\delta/2\rceil$. A connected circulant without a strictly stable nonzero twist satisfies $n<2^\delta d^{-2/10000}$ whenever $\ln d\ge20000$. The estimate is asymptotic and ineffective for practical sizes. Its explicit consequence for $\log_2 n\ge2\exp(20000)$ is
+
+$$f(n)-\log_2 n>\frac{1}{5000}\log_2\!\left(\frac{\log_2 n}{2}\right).$$
+
+In particular $f(n)-\log_2 n\to+\infty$. The [final proofs](Twist/Additive.lean) establish the intermediate estimate `GapEstimate` and discharge it in `additive_lower`, `additive_lower_explicit` and `degreeLogGap_tendsto`.
+
+**Open.** The exact lower and upper limiting ratios remain unknown here. No nonlinear convergence theorem or basin estimate is asserted.
 
 ## Context
 
@@ -77,7 +90,7 @@ lake env lean ci/All.lean > all.txt
 python3 ci/check.py all.txt
 ```
 
-The human-readable audit covers all 125 public declarations, including the two adjacency instances. One example is
+The human-readable audit covers 242 named declarations, including the two adjacency instances and seven record fields. One example is
 
 ```text
 'Twist.exists_stable_of_degree' depends on axioms: [propext, Classical.choice, Quot.sound]

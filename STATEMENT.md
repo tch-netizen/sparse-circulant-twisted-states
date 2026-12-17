@@ -226,3 +226,254 @@ The sign result and the derivative result are proved separately and appear toget
 | [pow_two_lt_of_lt_logb](Twist/Degree.lean#L80), [pow_two_lt_of_lt_logb_sub_one](Twist/Degree.lean#L86) | For natural $d$, either $d<\log_2 n$ or the stronger $d<\log_2 n-1$ implies $2^d<n$. |
 | [connected_of_one](Twist/Checks.lean#L6) | When $1\ne0$ in $\mathbb Z/n$, the presence of jump one ensures connectivity. |
 
+
+# Round 3. Quantitative bounds and spectral characterization
+
+**Proved in Lean.** All declarations below use the same graph, degree, energy and strict stability definitions as above. The new end results are `liminf_degreeLogRatio_block101`, `all_order_min_bounds`, `limsup_degreeLogRatio`, `additive_lower`, `additive_lower_explicit` and `degreeLogGap_tendsto`. In particular, the last theorem is unconditional. The intermediate interfaces `ModeData` and `GapEstimate` are both discharged in [Additive.lean](Twist/Additive.lean).
+
+**Scope.** The certified lower estimate is asymptotic and ineffective for practical sizes. Its explicit threshold is $\ln d\ge20000$, with $d=\lceil\delta/2\rceil$. The exact limiting coefficients remain open.
+
+## A binary progression at every order
+
+**Proved in Lean.** All declarations below are in the `Twist` namespace. Put $L=\lceil\log_2 n\rceil$ and $T_n=\{2^i\bmod n:0\le i<L\}$. The simple graph uses both orientations of each jump and counts a repeated pair or a self-inverse jump only once. For the finite theorems take $n\ge2$ and, where a twist occurs, $p\in\mathbb Z/n$ with $p\ne0$.
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`binaryPrefix`](Twist/Global.lean#L17) | For natural $n,m$, the finite image of $0\le i<m$ under $i\mapsto 2^i$ in `ZMod n`. |
+| [`binaryJumps`](Twist/Global.lean#L240) | The prefix of length $L$, namely $T_n$. |
+| [`binary_mode_negative`](Twist/Global.lean#L248) | The transverse energy mode is strictly negative at $k=p$, so $M_{T_n}(p,p)<0$. |
+| [`binary_negative_direction`](Twist/Global.lean#L275) | There exists a nonzero real vector $x$ with $\sum_u x_u=0$ and negative Hessian quadratic form at the $p$-twist. |
+| [`binary_family`](Twist/Global.lean#L282) | The graph is connected, has degree at most $2L$ at each vertex, and has no strictly stable nonzero twist. |
+| [`all_order_min_bounds`](Twist/Global.lean#L303) | The minimum degree among connected simple circulants with no strictly stable nonzero twist satisfies $L\le f(n)\le 2L$. |
+| [`limsup_degreeLogRatio`](Twist/Global.lean#L331) | Over all natural orders tending to infinity, $\limsup_{n\to\infty}f(n)/\log_2 n\le2$. |
+
+The mode and direction statements are stronger than failure of strict stability. They concern the specified twists and make no claim about other equilibria or global convergence.
+
+## The base-101 upper bound
+
+**Proved in Lean.** In namespace `Twist` let $m\in\mathbb N$, $n=101^m$ and $C(r)=\cos(2\pi r/101)$. The mode sum and the Hessian sign are as in the dyadic family.
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`level101`](Twist/Base101Graph.lean#L14) | $L_i=101^i3^{m-1-i}$ for $i<m$, using truncated natural subtraction in general. |
+| [`digits101`](Twist/Base101Graph.lean#L16) | The set $A=\{1,3,10,30\}$. |
+| [`block101`](Twist/Base101Graph.lean#L18) | $T=\{cL_i\bmod n:c\in A,\ 0\le i<m\}$. |
+| [`block101_degree`](Twist/Base101Graph.lean#L123) | Every vertex has degree $8m$. |
+| [`unit_three101`](Twist/Base101Graph.lean#L132) | Three is a unit modulo $n$. |
+| [`block101_connected`](Twist/Base101Graph.lean#L136) | For $m\ge1$ the graph is connected. |
+| [`block101_sum`](Twist/Base101Graph.lean#L163) | For even real-valued $F$ on $\mathbb Z/n$, the sum over signed jumps equals $2\sum_{i<m}\sum_{c\in A}F(cL_i)$. |
+| [`digit101`](Twist/Base101Trig.lean#L12) | $s(t)=\min(r,101-r)$ for $r=3t\bmod101$. |
+| [`leading101`](Twist/Base101Trig.lean#L14) | $g(r)=C(r)(1-C(r))$. |
+| [`leading101_bound`](Twist/Base101Trig.lean#L656) | For $1\le t\le50$, $\sum_{c\in A}g(ct)<-2(s(t)/101)^2$. |
+| [`block101_mode_negative`](Twist/Base101.lean#L240) | For $p\ne0$ some $k\ne0$ has $M_T(p,k)<0$. |
+| [`block101_negative_direction`](Twist/Base101.lean#L285) | For $p\ne0$ there is a real $x\ne0$ with $\sum_u x_u=0$ and $Q_p(x)<0$. |
+| [`block101_unstable`](Twist/Base101.lean#L291) | For $p\ne0$, $\neg\mathrm{Stable}(T,p)$. |
+| [`block101_family`](Twist/Base101.lean#L296) | For $m\ge1$ the graph is connected of degree $8m$ with no stable nonzero twist. |
+| [`block101_min_bounds`](Twist/Base101.lean#L302) | For $m\ge1$, $\lceil\log_2 n\rceil\le f(n)\le8m$. |
+| [`block101_ratio`](Twist/Base101.lean#L310) | For $m\ge1$, $f(n)/\log_2 n\le8/\log_2 101<2$. |
+| [`liminf_degreeLogRatio_block101`](Twist/Base101.lean#L330) | $\liminf_{N\to\infty} f(N)/\log_2 N\le8/\log_2 101<4/\log_2 10$. |
+
+## Lower bound through weighted sampling
+
+**Proved in Lean.** The ten modules from [LowerDefs.lean](Twist/LowerDefs.lean) to [LowerAsymptotic.lean](Twist/LowerAsymptotic.lean) give a finite theorem about homomorphisms and weighted mode constraints. The declarations lie in `Twist.Lower`. The theorem applies to arbitrary finite abelian sampling groups $P$, with $\phi_i:P\to\mathbb Z/n$ additive and $n>0$. Coordinate dependence is unrestricted. The mode family enters through explicit, separately checkable hypotheses.
+
+Let $s$ be the finite coordinate set, $d=|s|$, $A$ the finite mode set, $J_k\subseteq s$ a nonempty set of size $j$ for mode $k$, and $w_{ki}\ge0$ its weights on $s$. The inputs in [ModeData](Twist/LowerUnion.lean#L10) require $w_{ki}\ge1/4$ on $J_k$. Modes are partitioned into low and high classes. For each $j\ge1$, the low class of that size contains at most $4\cdot25^j$ modes in total, the high class at most $2\cdot4^j\binom dj$. Each high mode has a coordinate outside $J_k$ with $w_{ki}\ge1/(8\cdot25^j)$.
+
+Define
+$$
+C=\frac{\ln d}{10000},\quad\varepsilon=\frac Cd,\quad t=\frac14+\varepsilon,\quad
+R=\frac{10240C^2}{d},\quad a_i(p)=\left(1-\frac{\|\phi_i(p)/n\|_{\mathbb R/\mathbb Z}}t\right)_+,\quad
+W(p)=\prod_{i\in s}a_i(p).
+$$
+For $d>0$, $C\ge2$ and $|P|\ge4^d e^{-3C}$, [exists_good](Twist/LowerAsymptotic.lean#L62) gives a nonzero $p\in P$ with $W(p)>0$,
+$$
+|\{i\in s:a_i(p)\le40\varepsilon\}|\le640C
+\quad\text{and}\quad
+\sum_{i\in s} w_{ki} a_i(p)>R\ \ \text{for every }k\in A.
+$$
+
+### Finite proof
+
+A translation kernel $f:P\to\mathbb R$ is positive here if $\sum_{x,y}f(x-y)c(x)c(y)\ge0$ for all real $c$. Its sum is nonnegative by taking $c\equiv1$. For any additive $\phi:P\to X$ and real function $u$ on a finite abelian group $X$, multiplication by $p\mapsto\sum_z u(z+\phi(p))u(z)$ preserves kernel positivity. Indeed the new form is the sum over $z$ of the original forms with coefficients $c(x)u(z+\phi(x))$.
+
+For $X=\mathbb Z/n$ let $U_L$ be the indicator of the first $L$ residues, $D(z)=\min(z.\mathrm{val},n-z.\mathrm{val})$, and $K_L$ the autocorrelation of $U_L-L/n$. For $2L\le n+1$, the overlap formula gives $K_L(z)=(L-D(z))_+-L^2/n$. Set $b=nt$, $r=\lfloor b\rfloor$, $\alpha=b-r$. For $0<t<1/2$, interpolation is exact since $D(z)$ is an integer,
+$$
+b\big[(1-D(z)/b)_+-t\big]=(1-\alpha)K_r(z)+\alpha K_{r+1}(z)+\frac{\alpha(1-\alpha)}{n}.
+$$
+Thus both multiplication by $a_i-t$ and multiplication by $a_i$ preserve kernel positivity. Every added factor retains at least a fraction $t$ of total mass. Write $S=\sum_pW(p)$. Starting from the constant kernel gives $S\ge|P|t^d$. Deleting the factors of any $I\subseteq s$ gives, for $u\ge0$ and $t\ge1/4$,
+$$
+\sum_{p:\prod_{i\in I}a_i(p)\le u} W(p)
+\ \le\ u\sum_p\prod_{i\in s\setminus I}a_i(p)
+\ \le\ u4^{|I|}S.
+$$
+This finite argument handles arbitrary real radii and needs no limit over finer cyclic grids.
+
+For singleton $I$, summing at $u=40\varepsilon$ bounds the weighted mean count by $160C$. The mass exceeding $640C$ is at most $S/4$. On a fixed budget failure $\sum_i w_{ki}a_i(p)\le R$, the arithmetic–geometric mean inequality gives $\prod_{i\in J_k} a_i(p)\le(4R/j)^j$. The extra factor for a high mode is at most $8R25^j$. Deletion and the count assumptions bound the total mass of failures divided by $S$ by
+$$
+\sum_{j=1}^{d}4(400R/j)^j+
+\sum_{j=1}^{d}64R\binom dj(1600R/j)^j
+\le 1600R e^X+64R e^{2X}
+\le \frac14,\qquad X=4100C.
+$$
+Here $400R\le X$, $1600Rd\le X^2$, and the second sum uses $\binom dj\le d^j/j!$ and $j!\le j^j$. The last inequality follows from $d=e^{10000C}$ and $e^{1800C}\ge(1800C)^3/6$. Finally $\varepsilon\le1/10000$ gives $\ln(1+4\varepsilon)\ge15\varepsilon/4$, so $S\ge e^{3C/4}\ge3$. The origin has unit mass. Excluding it and both types of failure leaves positive mass.
+
+### Public declarations
+
+**LowerDefs.lean**
+
+- [`rho`](Twist/LowerDefs.lean#L12) — Distance of a residue to zero in turns.
+- [`tent`](Twist/LowerDefs.lean#L15) — Triangular factor of radius $t$.
+- [`weight`](Twist/LowerDefs.lean#L18) — The product $W$ over selected coordinates.
+
+**LowerKernel.lean**
+
+- [`PosKernel`](Twist/LowerKernel.lean#L19) — Translation kernel with nonnegative quadratic form on all real vectors.
+- [`corr`](Twist/LowerKernel.lean#L23) — Counting-measure autocorrelation on a finite abelian group.
+- [`corr_neg`](Twist/LowerKernel.lean#L25) — Autocorrelation is even.
+- [`posKernel_one`](Twist/LowerKernel.lean#L32) — The constant kernel 1 is positive.
+- [`PosKernel.add`](Twist/LowerKernel.lean#L37) — A sum of two positive kernels is positive.
+- [`PosKernel.scale`](Twist/LowerKernel.lean#L43) — Nonnegative scaling preserves positivity.
+- [`PosKernel.mul_corr`](Twist/LowerKernel.lean#L49) — Multiplication by a homomorphic pullback of any autocorrelation preserves positivity.
+- [`PosKernel.sum_nonneg`](Twist/LowerKernel.lean#L70) — A positive kernel has nonnegative sum.
+
+**LowerInterval.lean**
+
+- [`window`](Twist/LowerInterval.lean#L18) — Indicator of residues of value below $L$.
+- [`window_sum`](Twist/LowerInterval.lean#L20) — Its sum is $L$ for $L\le n$.
+- [`window_corr`](Twist/LowerInterval.lean#L49) — Overlap equals $(L-D(z))_+$ for $2L\le n+1$.
+- [`centered_window_corr`](Twist/LowerInterval.lean#L57) — Centering at $L/n$ reduces the autocorrelation by $L^2/n$ for $L\le n$.
+- [`tent_interp`](Twist/LowerInterval.lean#L92) — Exact interpolation of raw overlaps at adjacent integer lengths for $0<t<1/2$.
+
+**LowerMass.lean**
+
+- [`PosKernel.mul_tent_sub`](Twist/LowerMass.lean#L25) — For $0<t<1/2$, the multiplier $a_i-t$ preserves kernel positivity.
+- [`PosKernel.mul_tent`](Twist/LowerMass.lean#L52) — Under the same radius condition $a_i$ preserves kernel positivity.
+- [`PosKernel.mass_mul_tent`](Twist/LowerMass.lean#L60) — A positive kernel retains at least fraction $t$ of its mass after one multiplication.
+- [`weight_kernel`](Twist/LowerMass.lean#L70) — For the same radii the product $W$ is a positive kernel.
+- [`mass_extend`](Twist/LowerMass.lean#L83) — Adding a disjoint set $I$ retains at least fraction $t^{|I|}$ of the mass.
+- [`mass_lower`](Twist/LowerMass.lean#L96) — For $0<t<1/2$ one has $S\ge |P|t^d$.
+
+**LowerProbability.lean**
+
+- [`weight_nonneg`](Twist/LowerProbability.lean#L16) — Every weight $W(p)$ is nonnegative.
+- [`weight_zero`](Twist/LowerProbability.lean#L20) — The origin has weight 1.
+- [`rho_lt_of_weight_pos`](Twist/LowerProbability.lean#L24) — For $t>0$ and $W(p)>0$ every selected distance is strictly below $t$.
+- [`tent_on_support`](Twist/LowerProbability.lean#L32) — At such a point $t a_i(p)$ equals $t$ minus the distance.
+- [`mass_pos`](Twist/LowerProbability.lean#L39) — Total mass is positive for $0<t<1/2$.
+- [`mass_small`](Twist/LowerProbability.lean#L46) — For $1/4\le t<1/2$, $u\ge0$, and $I\subseteq s$, the product tail has mass at most $4^{|I|}uS$.
+- [`smallCount`](Twist/LowerProbability.lean#L70) — Number of selected factors at most $u$.
+- [`smallCount_sum`](Twist/LowerProbability.lean#L73) — Under these $t,u$ conditions the weighted count sum is at most $4duS$.
+- [`smallCount_markov`](Twist/LowerProbability.lean#L91) — Any real cutoff times the mass above it is at most $4duS$.
+- [`mass_many_small`](Twist/LowerProbability.lean#L104) — For $C=\varepsilon d>0$, $\varepsilon\ge0$, the count at $40\varepsilon$ exceeds $640C$ on mass at most $S/4$.
+
+**LowerSupport.lean**
+
+- [`budget`](Twist/LowerSupport.lean#L12) — Weighted sum of factors for a given mode.
+- [`badMass`](Twist/LowerSupport.lean#L16) — Mass of points with budget at most $R$.
+- [`lowCost`](Twist/LowerSupport.lean#L20) — Bound $4^j(4R/j)^j$ on failure probability using $J$.
+- [`highCost`](Twist/LowerSupport.lean#L23) — Bound $4^{j+1}(8R25^j)(4R/j)^j$ using the extra coordinate.
+- [`weight_le_of_budget`](Twist/LowerSupport.lean#L39) — On failure the product over nonempty $J\subseteq s$ is at most $(4R/j)^j$ for nonnegative weights at least $1/4$ there.
+- [`extra_le_of_budget`](Twist/LowerSupport.lean#L56) — On failure, with nonnegative weights, an extra weight at least $1/(8\cdot25^j)$ forces its factor to be at most $8R25^j$.
+- [`badMass_low`](Twist/LowerSupport.lean#L77) — For $1/4\le t<1/2$, $R\ge0$ and the lower bounds on $J$, failure mass is at most lowCost times $S$.
+- [`badMass_high`](Twist/LowerSupport.lean#L84) — With the extra coordinate outside $J$ the analogous highCost bound holds.
+
+**LowerSeries.lean**
+
+- [`low_series`](Twist/LowerSeries.lean#L66) — For $R\ge0$ and $400R\le X$ the aggregate low costs up to $d$ are at most $1600R e^X$.
+- [`high_series`](Twist/LowerSeries.lean#L74) — For $R,X\ge0$ and $1600Rd\le X^2$ the aggregate high costs are at most $64Re^{2X}$.
+
+**LowerUnion.lean**
+
+- [`ModeData`](Twist/LowerUnion.lean#L10) — The seven assumptions on supports, weights and multiplicities stated above.
+- [`badMass_sum`](Twist/LowerUnion.lean#L56) — Under ModeData, the radius and series conditions, and $1664Re^{2X}\le1/4$, summed failure mass is at most $S/4$.
+
+**LowerChoice.lean**
+
+- [`exists_good_of_estimates`](Twist/LowerChoice.lean#L45) — The good sample follows with the preceding inputs, $|P|t^d\ge3$, $C=\varepsilon d>0$ and $\varepsilon\ge0$.
+
+**LowerAsymptotic.lean**
+
+- [`epsilon_le`](Twist/LowerAsymptotic.lean#L14) — For $d>0$ and the displayed $C,\varepsilon$, one has $\varepsilon\le1/10000$.
+- [`scaled_failure_bound`](Twist/LowerAsymptotic.lean#L21) — For the displayed $d,C,R$ with $d>0$ and $C\ge2$, one has $1664R e^{8200C}\le1/4$.
+- [`mass_estimate`](Twist/LowerAsymptotic.lean#L43) — If $C=\varepsilon d\ge2$, $0\le\varepsilon\le1/10000$, $t=1/4+\varepsilon$ and $N\ge4^d e^{-3C}$, then $Nt^d\ge3$.
+- [`exists_good`](Twist/LowerAsymptotic.lean#L62) — Good sample theorem with the explicit parameters and group size condition stated above.
+
+### Verification and scope
+
+The [audit](Audit.lean) includes all public declarations and the seven record fields. The [full scan](ci/All.lean) also checks private helpers.
+
+The sampling theorem assumes ModeData. Deriving that record for the chosen jump representatives, relating a budget bound to a nonpositive Hessian mode, using Fourier completeness, and translating the group size inequality to a statement about the minimum degree are separate tasks outside these ten modules, completed in the cyclic application below. The generality in $P$ does not by itself transfer a cyclic mode count to arbitrary abelian graphs. No multiplicative improvement to the degree lower bound follows from the sampling step alone.
+
+The audited record projections are [`ModeData.subset`](Twist/LowerUnion.lean#L12), [`ModeData.nonempty`](Twist/LowerUnion.lean#L13), [`ModeData.nonneg`](Twist/LowerUnion.lean#L14), [`ModeData.big`](Twist/LowerUnion.lean#L15), [`ModeData.extra`](Twist/LowerUnion.lean#L16), [`ModeData.low_count`](Twist/LowerUnion.lean#L17), [`ModeData.high_count`](Twist/LowerUnion.lean#L19).
+
+## From the finite estimate to divergence of the gap
+
+**Proved in Lean as implications.** In [GapLimit.lean](Twist/GapLimit.lean), the four theorems take the finite estimate `h : GapEstimate` explicitly. The proof of the premise appears in `verified_gap_estimate` below. Write $\delta=\deg(0)$, $d=\lceil\delta/2\rceil$ and $C=\ln d/10000$.
+
+| Declaration in namespace `Twist` | Mathematical meaning |
+|---|---|
+| [`GapEstimate`](Twist/GapLimit.lean#L9) | The proposition that for every connected circulant of order $n\ge1$ with no stable nonzero twist and $C\ge2$, one has $n<4^d\exp(-3C)$. |
+| [`gap_bound`](Twist/GapLimit.lean#L17) | Under `h` and the same graph and size conditions, $n<2^\delta\exp(-2C)$. The exponent saving absorbs a possible odd-degree factor of two. |
+| [`degreeLogGap`](Twist/GapLimit.lean#L39) | $G(n)=f(n)-\log_2 n$ for $n\ge1$, extended by $G(0)=0$. |
+| [`gap_explicit`](Twist/GapLimit.lean#L46) | Under `h`, if $n\ge1$ and $\log_2 n\ge2\exp(20000)$, then $G(n)>\ln((\log_2 n)/2)/(5000\ln 2)$. |
+| [`gap_bound_rpow`](Twist/GapLimit.lean#L84) | Under `h` and the conditions of `gap_bound`, $n<2^\delta d^{-2/10000}$. |
+| [`gap_tendsto`](Twist/GapLimit.lean#L97) | Under `h`, $G(n)\to+\infty$ as $n\to\infty$ through the naturals. |
+
+## Real Fourier coefficients and cyclic packing
+
+**Proved in Lean.** All $n>0$ are allowed. Write $S$ for the signed neighbors, $Q_p$ for the energy Hessian, $M(p,k)$ for `modeSum` and $e_k(u)=\exp(2\pi iku/n)$. The first four declarations are in `Twist`.
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`powerAt`](Twist/Fourier.lean#L9) | $P_x(k)=\lvert\sum_u x_u e_k(u)\rvert^2$, defined using real cosine and sine sums. |
+| [`sum_powerAt`](Twist/Fourier.lean#L23) | $\sum_k P_x(k)=n\sum_u x_u^2$ for every real $x$. |
+| [`form_spectral`](Twist/Fourier.lean#L91) | $nQ_p(x)=\sum_k M(p,k)P_x(k)$ for every real $x$. |
+| [`stable_iff_modes`](Twist/Fourier.lean#L105) | Strict stability is equivalent to $M(p,k)>0$ for every nonzero $k$, with no connectivity hypothesis. |
+
+### Circular distance and the spectral inequality
+
+The following entries are in `Twist.Lower`. Write $\rho(y)$ for distance from $[y]/n$ to the nearest integer in turns and $a_t(y)=(1-\rho(y)/t)_+$. For the kernel comparison take $\epsilon>0,\ t=1/4+\epsilon$.
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`rho_nn`](Twist/Budget.lean#L12), [`rho_half`](Twist/Budget.lean#L14) | The circular distance lies between zero and one half. |
+| [`cos_rho`](Twist/Budget.lean#L20) | $\cos(2\pi\rho(y))=\cos(\mathrm{angle}(y))$. |
+| [`tent_le_cos`](Twist/Budget.lean#L30) | Where $a_t(y)>0$, one has $a_t(y)\le \cos(\mathrm{angle}(y))+(32/5)\epsilon$. |
+| [`chord_lower`](Twist/Budget.lean#L60) | $8\rho(y)^2\le1-\cos(\mathrm{angle}(y))$. |
+| [`budget_of_mode`](Twist/Budget.lean#L71) | For $d$ coordinates $f_i$, $C=\epsilon d$, every kernel factor positive, at most $640C$ factors at most $40\epsilon$, and $0\le w_i\le2$, a nonpositive cosine sum $\sum_iw_i\cos(\mathrm{angle}(f_i))$ implies $\sum_iw_i a_t(f_i)\le10240C^2/d$. |
+
+### Separated frequencies
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`Separated`](Twist/ModePacking.lean#L8) | For every nonzero $k$ some $a\in s$ satisfies $\rho(ka)\ge1/4$. |
+| [`bigSet`](Twist/ModePacking.lean#L11) | $J_k=\{a\in s:\rho(ka)\ge1/8\}$. |
+| [`shortOrder`](Twist/ModePacking.lean#L14) | Some positive integer at most $5^{\#J_k}$ kills $k$. |
+| [`rho_neg`](Twist/ModePacking.lean#L17) | Negation preserves the circular distance. |
+| [`pack_support`](Twist/ModePacking.lean#L70) | Under separation, at most $4^{\#J}$ modes have prescribed support $J$. |
+| [`count_support`](Twist/ModePacking.lean#L89) | Under separation any set of modes with support size $j$ has size at most $2\cdot4^j\binom{\#s}j$. |
+| [`extra_coordinate`](Twist/ModePacking.lean#L126) | Under separation a mode failing `shortOrder` has some $a\in s\setminus J_k$ with $5^{\#J_k}\rho(ka)\ge1/4$. |
+| [`count_short`](Twist/ModePacking.lean#L169) | Among all supports of size $j$, at most $4\cdot25^j$ indices satisfy `shortOrder`. |
+
+### Involutions and assembly
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`reps`](Twist/Paired.lean#L8) | Select $a\in S$ with $[a]\le[-a]$, including the antipode once when present. |
+| [`modeWeight`](Twist/Paired.lean#L12) | $w_k(a)=1-\cos(2\pi ka/n)$, divided by two when $a=-a$. |
+| [`reps_degree`](Twist/Paired.lean#L49) | $\delta\le2\#\mathrm{reps}\le\delta+1$. Thus $d=\lceil\delta/2\rceil$. |
+| [`half_mode`](Twist/Paired.lean#L80) | $M(p,k)=2\sum_{a\in\mathrm{reps}}w_k(a)\cos(2\pi pa/n)$. |
+| [`reps_separated`](Twist/Paired.lean#L87) | Connectivity and absence of stable nonzero twists imply separation of the representatives. |
+| [`modeWeight_bounds`](Twist/Paired.lean#L110) | $0\le w_k(a)\le2$. |
+| [`modeWeight_big`](Twist/Paired.lean#L116) | Distance at least $1/8$ implies $w_k(a)\ge1/4$. |
+| [`modeWeight_extra`](Twist/Paired.lean#L139) | If $5^j\rho(ka)\ge1/4$ then $w_k(a)\ge1/(8\cdot25^j)$. |
+| [`stable_of_large_mass`](Twist/Additive.lean#L33) | With separated representatives, $d>0$, $C=\ln d/10000\ge2$ and $n\ge4^d e^{-3C}$, a nonzero strictly stable twist exists. The private `cyclic_data` record discharges the mode hypotheses. |
+
+### Unconditional conclusion in namespace Twist
+
+| Declaration | Mathematical meaning |
+|---|---|
+| [`verified_gap_estimate`](Twist/Additive.lean#L66) | Proves `GapEstimate` without extra hypotheses. The finite result gives $n<4^d d^{-3/10000}$ for a connected circulant without stable nonzero twist and $\ln d\ge20000$. |
+| [`additive_lower`](Twist/Additive.lean#L79) | Under the same graph and size conditions $n<2^\delta d^{-2/10000}$. |
+| [`additive_lower_explicit`](Twist/Additive.lean#L86) | If $\log_2 n\ge2\exp(20000)$, then $f(n)-\log_2 n>\log_2((\log_2 n)/2)/5000$. |
+| [`degreeLogGap_tendsto`](Twist/Additive.lean#L91) | $f(n)-\log_2 n\to+\infty$ as $n\to\infty$. No premise on `GapEstimate` or graph families remains. |
