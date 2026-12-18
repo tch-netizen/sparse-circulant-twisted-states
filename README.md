@@ -73,6 +73,20 @@ In particular $f(n)-\log_2 n\to+\infty$. The [final proofs](Twist/Additive.lean)
 
 **Open.** The exact lower and upper limiting ratios remain unknown here. No nonlinear convergence theorem or basin estimate is asserted.
 
+### Square-root lower bound (proved in Lean)
+
+For every integer $n\ge2$, put $x=\log_2 n$. Then [`RootGap.min_no_stable_sqrt`](Twist/SqrtUniform.lean) gives
+
+$$f(n)\ge x+\kappa\sqrt{x}-\log_2 3,\qquad \kappa=\frac{1}{131072\,\pi\exp(539289)}.$$
+
+The coefficient is explicit and positive, but ineffective at practical sizes. The [eventual bound](Twist/SqrtGap.lean) gives $(f(n)-x)/\sqrt x\ge 1/(262144\,\pi\exp(15001))$ for all sufficiently large $n$. A limit for this quotient is not asserted.
+
+## Strict cyclic packings (proved in Lean)
+
+Let $d$ count one representative per opposite pair of nonzero jumps, including an antipode once. Suppose any two distinct points in a set of residues have circular distance **strictly greater** than $1/4$ in some jump coordinate, in turns. The [size bound](Twist/CubeSlice.lean) is $A_d=(2\cdot4^d+1)/3$. The bound and [powers-of-four example](Twist/SharpPackingExample.lean) are classical, see Polak and Schrijver in [Polak, Chapter 9](https://arxiv.org/pdf/2005.02945#page=127). [Strict separation](Twist/CubeStrict.lean) follows for a connected obstruction when $4\nmid n$, or if every nonzero twist has a negative energy mode.
+
+**Proved in Lean.** At $n=A_d$ with $d\ge5$, if all residues satisfy this separation condition, each representative $a$ admits a strictly stable nonzero twist $p$ with $4pa=1\bmod n$. Hence $f(A_d)\ge2d+2$, in particular $f(683)\ge12$. A robust certificate with $d\ge5$ representatives must have base strictly below $A_d$. See [`Slice.saturated_stable` and corollaries](Twist/CubeEquality.lean).
+
 ## Finite certificates and the order 1019 (proved in Lean)
 
 For a base $b>1$, the predicate [`Gadget.Robust`](Twist/Gadget.lean) uses a set $J$ of representatives with $0<2a<b$, a pivot $r\in J$ coprime to $b$, and a positive budget $B$. It requires $20\sum_{a\in J}a^2+Br^2\le Bb^2$. At every nonzero twist $p$ modulo $b$ there must be nonnegative integers $k,s$ with $rk\equiv s\bmod b$ such that
@@ -112,7 +126,7 @@ lake env lean ci/All.lean > all.txt
 python3 ci/check.py all.txt
 ```
 
-The human-readable audit covers 383 named declarations, including the two adjacency instances and fourteen record fields. One example is
+The human-readable audit covers 519 named declarations, including the two adjacency instances and fourteen record fields. One example is
 
 ```text
 'Twist.exists_stable_of_degree' depends on axioms: [propext, Classical.choice, Quot.sound]

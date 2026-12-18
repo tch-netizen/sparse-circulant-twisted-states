@@ -400,7 +400,7 @@ Here $400R\le X$, $1600Rd\le X^2$, and the second sum uses $\binom dj\le d^j/j!$
 
 ### Verification and scope
 
-The [audit](Audit.lean) includes all public declarations and the seven record fields. The [full scan](ci/All.lean) also checks private helpers.
+The [audit](Audit.lean) includes all public declarations and the seven fields of `ModeData`. The [full scan](ci/All.lean) also checks private helpers.
 
 The sampling theorem assumes ModeData. Deriving that record for the chosen jump representatives, relating a budget bound to a nonpositive Hessian mode, using Fourier completeness, and translating the group size inequality to a statement about the minimum degree are separate tasks outside these ten modules, completed in the cyclic application below. The generality in $P$ does not by itself transfer a cyclic mode count to arbitrary abelian graphs. No multiplicative improvement to the degree lower bound follows from the sampling step alone.
 
@@ -681,3 +681,250 @@ For finite abelian $G$, the equality hypotheses used below are that $B$ consists
 - [`killed_two`](Twist/SharpTorsion.lean#L59) — For group order a power of two, connectivity and indispensability of the jumps in $J$ imply $|G[2]|\ge2^{|J|}$.
 - [`killed_four`](Twist/SharpTorsion.lean#L88) — Under the equality hypotheses, $|G[4]|\ge2^{|J|+|B|}$.
 - [`torsion_necessary`](Twist/SharpTorsion.lean#L127) — Under the equality hypotheses, $|G|\le |G[2]|\,|G[4]|$.
+
+# Quantitative lower bound and extremal packings
+
+Here $f(n)$ is the exact minimum in `Twist.minNoStableDegree`. The stability convention requires strict positivity on the mean-zero space. One extra zero mode suffices to reject a twist.
+
+### Square-root lower bound · proved in Lean
+
+Let $x=\log_2 n$ and set
+$$
+ c=\frac{1}{8192\cdot16\pi\exp(15001)},\qquad \kappa=c\exp(-2^{19}).
+$$
+In `Twist.RootGap`, `coeff_pos` and `uniformCoeff_pos` give strict positivity.
+
+* `min_no_stable_sqrt` proves $f(n)\ge x+\kappa\sqrt{x}-\log_2 3$ for every integer $n\ge2$.
+* `sqrt_lower_explicit` uses $c$ with the larger additive loss $\max(\log_2 3,c\sqrt{2}\exp(2^{19}))$. `sqrt_lower_large` gives loss $\log_2 3$ with $c$ when $x\ge2\exp(2^{20})$.
+* `sqrt_gap_eventually` proves that $(f(n)-x)/\sqrt x\ge c/2$ eventually. The totalized function `degreeLogGap` agrees with the actual gap for $n>0$. Convergence of the quotient is not claimed.
+* `mass_proved` applies to each connected obstruction on $n>0$ with $d$ representatives, including any antipode, and $\ln d\ge 2^{20}$. It gives $n(1/4+c/\sqrt d)^d\le3/2$. There are no unproved probabilistic or arithmetic hypotheses.
+
+The coefficients are explicit and positive but ineffective at practical sizes. Whether the lower limiting ratio exceeds one remains open.
+
+### Extremal cyclic packings · proved in Lean
+
+Let $A_d=(2\cdot4^d+1)/3$. `Twist.Slice.Fits` requires every two distinct points of a finite set of residues to have distance **strictly greater** than $1/4$ in a jump coordinate. `strict_packing` bounds the size by $A_d$ for $d$ coordinates. `Twist.RootGap.packing_example` gives the matching orbit with powers of four. The bound, example and uniform slice argument are classical, see Polak and Schrijver in [Polak, Chapter 9](https://arxiv.org/pdf/2005.02945#page=127), Propositions 9.3.1–9.3.3 and 9.4.1.
+
+* `Twist.Slice.fits_of_not_four` uses connectedness, no strictly stable nonzero twists and $4\nmid n$. `fits_of_negative` uses a strictly negative energy mode for every nonzero twist, with no restriction on $n$. Quarter equality can occur for an obstruction in general.
+* `saturated_stable` at $n=A_d$ and $d\ge5$ gives, for every representative $a$, a nonzero stable twist $p$ with $4pa=1$ whenever the full orbit fits. `saturated_lower` gives $f(A_d)\ge 2d+2$ and `lower683` gives $f(683)\ge12$.
+* `robust_strict_packing` gives $3b\le 2\cdot4^d+1$ for every robust gadget with $d$ jumps. `robust_strict_loss` makes this strict for $d\ge5$. This leaves open a uniform lower bound greater than one for the infimum of gadget ratios.
+* `Twist.RootGap.Orbit.stable` treats the powers-of-four orbit for every $d\ge3$.
+
+## Additional declarations, proved in Lean
+
+### SqrtProb
+
+- [`Twist.RootGap.modeWeight_quad`](Twist/SqrtProb.lean#L16)
+- [`Twist.RootGap.step`](Twist/SqrtProb.lean#L22)
+- [`Twist.RootGap.failure_mass`](Twist/SqrtProb.lean#L183)
+- [`Twist.RootGap.mass_bound`](Twist/SqrtProb.lean#L231)
+
+### SqrtEndpoint
+
+- [`Twist.RootGap.MassEstimate`](Twist/SqrtEndpoint.lean#L15)
+- [`Twist.RootGap.sqrt_large_of_mass`](Twist/SqrtEndpoint.lean#L87)
+- [`Twist.RootGap.sqrt_lower_of_mass`](Twist/SqrtEndpoint.lean#L95)
+- [`Twist.RootGap.sqrt_eventually_of_mass`](Twist/SqrtEndpoint.lean#L114)
+- [`Twist.RootGap.sqrt_ratio_eventually_of_mass`](Twist/SqrtEndpoint.lean#L127)
+
+### SqrtMixGrid
+
+- [`Twist.RootGap.Mixer.bad`](Twist/SqrtMixGrid.lean#L18)
+- [`Twist.RootGap.Mixer.bad_le`](Twist/SqrtMixGrid.lean#L21)
+- [`Twist.RootGap.Mixer.bad_near`](Twist/SqrtMixGrid.lean#L25)
+- [`Twist.RootGap.Mixer.block`](Twist/SqrtMixGrid.lean#L55)
+
+### SqrtMixBlocks
+
+- [`Twist.RootGap.Mixer.aggregate`](Twist/SqrtMixBlocks.lean#L8)
+- [`Twist.RootGap.Mixer.radius`](Twist/SqrtMixBlocks.lean#L34)
+- [`Twist.RootGap.Mixer.approx`](Twist/SqrtMixBlocks.lean#L37)
+- [`Twist.RootGap.Mixer.regular`](Twist/SqrtMixBlocks.lean#L50)
+- [`Twist.RootGap.Mixer.rescue`](Twist/SqrtMixBlocks.lean#L85)
+
+### SqrtMixDraw
+
+- [`Twist.RootGap.Mixer.height`](Twist/SqrtMixDraw.lean#L7)
+- [`Twist.RootGap.Mixer.height_succ`](Twist/SqrtMixDraw.lean#L9)
+- [`Twist.RootGap.Mixer.height_pos`](Twist/SqrtMixDraw.lean#L15)
+- [`Twist.RootGap.Mixer.draw`](Twist/SqrtMixDraw.lean#L21)
+- [`Twist.RootGap.Mixer.draw_const`](Twist/SqrtMixDraw.lean#L27)
+- [`Twist.RootGap.Mixer.draw_mono`](Twist/SqrtMixDraw.lean#L39)
+- [`Twist.RootGap.Mixer.draw_congr`](Twist/SqrtMixDraw.lean#L65)
+- [`Twist.RootGap.Mixer.draw_sum`](Twist/SqrtMixDraw.lean#L71)
+- [`Twist.RootGap.Mixer.mass`](Twist/SqrtMixDraw.lean#L83)
+- [`Twist.RootGap.Mixer.mass_nonneg`](Twist/SqrtMixDraw.lean#L85)
+- [`Twist.RootGap.Mixer.mass_sum`](Twist/SqrtMixDraw.lean#L89)
+- [`Twist.RootGap.Mixer.mass_one`](Twist/SqrtMixDraw.lean#L103)
+
+### SqrtMixBound
+
+- [`Twist.RootGap.Mixer.mult_count`](Twist/SqrtMixBound.lean#L8)
+- [`Twist.RootGap.Mixer.mult_mean`](Twist/SqrtMixBound.lean#L25)
+- [`Twist.RootGap.Mixer.bound`](Twist/SqrtMixBound.lean#L66)
+
+### SqrtMix
+
+- [`Twist.RootGap.Mixer.rho_test`](Twist/SqrtMix.lean#L9)
+- [`Twist.RootGap.Mixer.size`](Twist/SqrtMix.lean#L24)
+- [`Twist.RootGap.Mixer.terminal`](Twist/SqrtMix.lean#L30)
+- [`Twist.RootGap.mixer`](Twist/SqrtMix.lean#L37)
+
+### SqrtCountDefs
+
+- [`Twist.RootGap.support`](Twist/SqrtCountDefs.lean#L11)
+- [`Twist.RootGap.missed`](Twist/SqrtCountDefs.lean#L15)
+
+### SqrtCountSmall
+
+- [`Twist.RootGap.rho_nat_mul_le`](Twist/SqrtCountSmall.lean#L12)
+- [`Twist.RootGap.rho_mul_off`](Twist/SqrtCountSmall.lean#L36)
+- [`Twist.RootGap.missed_support`](Twist/SqrtCountSmall.lean#L52)
+- [`Twist.RootGap.box`](Twist/SqrtCountSmall.lean#L68)
+- [`Twist.RootGap.rho_lt_quarter`](Twist/SqrtCountSmall.lean#L72)
+- [`Twist.RootGap.close_box`](Twist/SqrtCountSmall.lean#L78)
+- [`Twist.RootGap.fiberDigit`](Twist/SqrtCountSmall.lean#L92)
+- [`Twist.RootGap.fiberDigit_injective`](Twist/SqrtCountSmall.lean#L96)
+- [`Twist.RootGap.count_small`](Twist/SqrtCountSmall.lean#L146)
+
+### SqrtCount
+
+- [`Twist.RootGap.count_compressed`](Twist/SqrtCount.lean#L205)
+
+### SqrtSum
+
+- [`Twist.RootGap.sum_compressed`](Twist/SqrtSum.lean#L98)
+
+### SqrtScale
+
+- [`Twist.RootGap.cap`](Twist/SqrtScale.lean#L9)
+- [`Twist.RootGap.depth`](Twist/SqrtScale.lean#L10)
+- [`Twist.RootGap.qmax`](Twist/SqrtScale.lean#L11)
+- [`Twist.RootGap.margin`](Twist/SqrtScale.lean#L12)
+- [`Twist.RootGap.cutoff`](Twist/SqrtScale.lean#L13)
+- [`Twist.RootGap.err`](Twist/SqrtScale.lean#L14)
+- [`Twist.RootGap.qmax_pos`](Twist/SqrtScale.lean#L16)
+- [`Twist.RootGap.margin_pos`](Twist/SqrtScale.lean#L17)
+- [`Twist.RootGap.margin_small`](Twist/SqrtScale.lean#L18)
+- [`Twist.RootGap.cutoff_pos`](Twist/SqrtScale.lean#L23)
+- [`Twist.RootGap.cutoff_mul`](Twist/SqrtScale.lean#L25)
+- [`Twist.RootGap.cutoff_le`](Twist/SqrtScale.lean#L27)
+- [`Twist.RootGap.qmax_mono`](Twist/SqrtScale.lean#L29)
+- [`Twist.RootGap.margin_anti`](Twist/SqrtScale.lean#L33)
+- [`Twist.RootGap.loss_le`](Twist/SqrtScale.lean#L38)
+- [`Twist.RootGap.cap_growth`](Twist/SqrtScale.lean#L65)
+- [`Twist.RootGap.cap_large`](Twist/SqrtScale.lean#L70)
+- [`Twist.RootGap.err_nonneg`](Twist/SqrtScale.lean#L80)
+- [`Twist.RootGap.spare`](Twist/SqrtScale.lean#L82)
+- [`Twist.RootGap.amortize`](Twist/SqrtScale.lean#L84)
+
+### SqrtMin
+
+- [`Twist.RootGap.Mixing`](Twist/SqrtMin.lean#L8)
+- [`Twist.RootGap.dropCount`](Twist/SqrtMin.lean#L16)
+- [`Twist.RootGap.best_exists`](Twist/SqrtMin.lean#L20)
+- [`Twist.RootGap.best`](Twist/SqrtMin.lean#L27)
+- [`Twist.RootGap.best_spec`](Twist/SqrtMin.lean#L30)
+- [`Twist.RootGap.best_bound`](Twist/SqrtMin.lean#L41)
+- [`Twist.RootGap.cutoff_anti`](Twist/SqrtMin.lean#L72)
+
+### SqrtLoss
+
+- [`Twist.RootGap.loss`](Twist/SqrtLoss.lean#L9)
+- [`Twist.RootGap.support_nested`](Twist/SqrtLoss.lean#L13)
+- [`Twist.RootGap.loss_step`](Twist/SqrtLoss.lean#L19)
+- [`Twist.RootGap.loss_partial`](Twist/SqrtLoss.lean#L41)
+- [`Twist.RootGap.loss_total`](Twist/SqrtLoss.lean#L74)
+
+### SqrtGap
+
+- [`Twist.RootGap.mixing_proved`](Twist/SqrtGap.lean#L12)
+- [`Twist.RootGap.coeff`](Twist/SqrtGap.lean#L16)
+- [`Twist.RootGap.coeff_pos`](Twist/SqrtGap.lean#L18)
+- [`Twist.RootGap.coeff_small`](Twist/SqrtGap.lean#L20)
+- [`Twist.RootGap.weight_pos`](Twist/SqrtGap.lean#L27)
+- [`Twist.RootGap.combined_factor`](Twist/SqrtGap.lean#L32)
+- [`Twist.RootGap.mass_proved`](Twist/SqrtGap.lean#L65)
+- [`Twist.RootGap.sqrt_lower_explicit`](Twist/SqrtGap.lean#L102)
+- [`Twist.RootGap.sqrt_lower_large`](Twist/SqrtGap.lean#L107)
+- [`Twist.RootGap.sqrt_gap_eventually`](Twist/SqrtGap.lean#L111)
+
+### SqrtUniform
+
+- [`Twist.RootGap.uniformCoeff`](Twist/SqrtUniform.lean#L8)
+- [`Twist.RootGap.uniformCoeff_pos`](Twist/SqrtUniform.lean#L10)
+- [`Twist.RootGap.uniformCoeff_le`](Twist/SqrtUniform.lean#L12)
+- [`Twist.RootGap.mass_mono`](Twist/SqrtUniform.lean#L15)
+- [`Twist.RootGap.sqrt_lower_all`](Twist/SqrtUniform.lean#L21)
+- [`Twist.RootGap.min_no_stable_sqrt`](Twist/SqrtUniform.lean#L37)
+
+### SharpPackingExample
+
+- [`Twist.RootGap.packing_example`](Twist/SharpPackingExample.lean#L44)
+
+### SharpPackingPhase
+
+- [`Twist.RootGap.Orbit.center`](Twist/SharpPackingPhase.lean#L10)
+- [`Twist.RootGap.Orbit.param`](Twist/SharpPackingPhase.lean#L13)
+- [`Twist.RootGap.Orbit.center_mul`](Twist/SharpPackingPhase.lean#L22)
+- [`Twist.RootGap.Orbit.separated_tail`](Twist/SharpPackingPhase.lean#L44)
+- [`Twist.RootGap.Orbit.center_loss`](Twist/SharpPackingPhase.lean#L77)
+- [`Twist.RootGap.Orbit.tail_cos`](Twist/SharpPackingPhase.lean#L93)
+- [`Twist.RootGap.Orbit.mode_drop`](Twist/SharpPackingPhase.lean#L115)
+
+### SharpPackingStable
+
+- [`Twist.RootGap.Orbit.generators`](Twist/SharpPackingStable.lean#L9)
+- [`Twist.RootGap.Orbit.degree`](Twist/SharpPackingStable.lean#L64)
+- [`Twist.RootGap.Orbit.connected`](Twist/SharpPackingStable.lean#L70)
+- [`Twist.RootGap.Orbit.center_ne`](Twist/SharpPackingStable.lean#L86)
+- [`Twist.RootGap.Orbit.stable`](Twist/SharpPackingStable.lean#L92)
+
+### CubeSlice
+
+- [`Twist.Slice.sliceAt`](Twist/CubeSlice.lean#L13)
+- [`Twist.Slice.Fits`](Twist/CubeSlice.lean#L17)
+- [`Twist.Slice.size_sum`](Twist/CubeSlice.lean#L20)
+- [`Twist.Slice.inherited`](Twist/CubeSlice.lean#L50)
+- [`Twist.Slice.strict_packing`](Twist/CubeSlice.lean#L70)
+- [`Twist.Slice.strict_orbit`](Twist/CubeSlice.lean#L96)
+
+### CubeGrid
+
+- [`Twist.Slice.many_small`](Twist/CubeGrid.lean#L13)
+
+### CubeUnit
+
+- [`Twist.Slice.saturated_unit`](Twist/CubeUnit.lean#L9)
+
+### CubeStrict
+
+- [`Twist.Slice.fits_of_not_four`](Twist/CubeStrict.lean#L12)
+- [`Twist.Slice.fits_of_negative`](Twist/CubeStrict.lean#L28)
+- [`Twist.Slice.fits_of_robust`](Twist/CubeStrict.lean#L46)
+- [`Twist.Slice.robust_strict_packing`](Twist/CubeStrict.lean#L62)
+
+### CubeEndpoint
+
+- [`Twist.Slice.norm_val_ge`](Twist/CubeEndpoint.lean#L11)
+- [`Twist.Slice.close_residues`](Twist/CubeEndpoint.lean#L19)
+- [`Twist.Slice.card_lift`](Twist/CubeEndpoint.lean#L32)
+- [`Twist.Slice.point_outside`](Twist/CubeEndpoint.lean#L41)
+
+### CubeDouble
+
+- [`Twist.Slice.two_slices`](Twist/CubeDouble.lean#L9)
+- [`Twist.Slice.four_h`](Twist/CubeDouble.lean#L54)
+- [`Twist.Slice.safe_distance`](Twist/CubeDouble.lean#L60)
+
+### CubeSpectral
+
+- [`Twist.Slice.saturated_stable_of_bounds`](Twist/CubeSpectral.lean#L145)
+
+### CubeEquality
+
+- [`Twist.Slice.endpoint_size`](Twist/CubeEquality.lean#L15)
+- [`Twist.Slice.saturated_stable`](Twist/CubeEquality.lean#L25)
+- [`Twist.Slice.saturated_lower`](Twist/CubeEquality.lean#L46)
+- [`Twist.Slice.lower683`](Twist/CubeEquality.lean#L65)
+- [`Twist.Slice.robust_strict_loss`](Twist/CubeEquality.lean#L68)
